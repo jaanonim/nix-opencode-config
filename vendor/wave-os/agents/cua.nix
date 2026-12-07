@@ -1,0 +1,52 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cuaDriver = pkgs.callPackage ../../../packages/cua-driver.nix { };
+  cuaSkills = pkgs.stdenvNoCC.mkDerivation {
+    pname = "cua-driver-skills";
+    inherit (cuaDriver) version;
+    src = pkgs.fetchurl {
+      url = "https://github.com/trycua/cua/releases/download/cua-driver-rs-v${cuaDriver.version}/cua-driver-rs-v${cuaDriver.version}-skills.tar.gz";
+      hash = "sha256-KJo5gVvg50Nywv26XSyEXYA6SHHczfDmRJrXcLW922A=";
+    };
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out"
+      cp -R . "$out/"
+      chmod -R u+w "$out"
+      mkdir -p "$out/agents"
+      cat > "$out/agents/openai.yaml" <<'YAML'
+      interface:
+        display_name: "CUA Driver"
+        short_description: "Drive native GUI apps by accessibility tree or pixels"
+        default_prompt: "Use $cua-driver to operate this application on the host."
+      YAML
+      runHook postInstall
+    '';
+  };
+  mcpCommand = [
+    (lib.getExe cuaDriver)
+    "mcp"
+    "--socket"
+    "${config.xdg.cacheHome}/cua-driver/cua-driver.sock"
+  ];
+in
+{
+  options.programs.agents.cua.enable = lib.mkEnableOption "CUA desktop integrations for agents" // {
+    default = pkgs.stdenv.hostPlatform.isLinux;
+  };
+
+  config = lib.mkIf config.programs.agents.cua.enable {
+    programs.agents.mcpServers.cua-driver = mcpCommand;
+
+    home = {
+      file = {
+        ".agents/skills/cua-driver".source = cuaSkills;
+      };
+    };
+  };
+}

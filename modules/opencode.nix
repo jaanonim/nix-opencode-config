@@ -1,6 +1,17 @@
 { config, lib, ... }:
 let
   cfg = config.av.opencode;
+  upstream = ../vendor/wave-os/agents;
+  skillNames = builtins.attrNames (
+    lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir (upstream + "/skills"))
+  );
+  instructionNames = [
+    "communication" "delegation" "evidence" "execution" "managed" "model-routing"
+    "opencode" "sandbox-previews" "transcribed-messages" "ui-changes" "ui-previews" "worktrees"
+  ];
+  notices = lib.filterAttrs
+    (name: kind: kind == "regular" && lib.hasPrefix "NOTICE-" name)
+    (builtins.readDir upstream);
   settings = {
     "$schema" = "https://opencode.ai/config.json";
     update = "disable";
@@ -26,6 +37,32 @@ in
       default = { };
       description = "Additional personal OpenCode settings. Never put secrets in Nix configuration.";
     };
+    skills = lib.mkOption {
+      type = lib.types.listOf (lib.types.enum skillNames);
+      default = [
+        "babysit-pr"
+        "elixir"
+        "experimental-discovery"
+        "good-css"
+        "implementation-design"
+        "leaving-pr-comments"
+        "prototype"
+        "prototyping"
+        "security-audit"
+        "typescript"
+        "unslop"
+      ];
+      description = "Vendored wave-os skills to install, including their complete supporting files.";
+    };
+    upstreamInstructions = lib.mkOption {
+      type = lib.types.listOf (lib.types.enum instructionNames);
+      default = [ "evidence" "transcribed-messages" ];
+      description = ''
+        Original wave-os instruction sections appended to the AV working agreements.
+        Other sections can contain personal model, host and worktree assumptions;
+        review them before explicitly enabling them.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -34,15 +71,28 @@ in
     xdg.configFile = {
       "opencode/opencode.jsonc".text =
         builtins.toJSON (lib.recursiveUpdate settings cfg.settings) + "\n";
-      "opencode/AGENTS.md".source = ../config/instructions/AGENTS.md;
+      "opencode/AGENTS.md".text = lib.concatStringsSep "\n\n" (
+        [ (builtins.readFile ../config/instructions/AGENTS.md) ]
+        ++ map (name: builtins.readFile (upstream + "/instructions/${name}.md"))
+          cfg.upstreamInstructions
+      );
       "opencode/commands" = {
         source = ../config/commands;
         recursive = true;
       };
     };
-    home.file.".agents/skills" = {
-      source = ../config/skills;
-      recursive = true;
-    };
+    home.file = builtins.listToAttrs (
+      map (name: {
+        name = ".agents/skills/${name}";
+        value = {
+          source = upstream + "/skills/${name}";
+          recursive = true;
+        };
+      }) cfg.skills
+      ++ map (name: {
+        name = ".agents/notices/wave-os/${name}";
+        value.source = upstream + "/${name}";
+      }) (builtins.attrNames notices)
+    );
   };
 }

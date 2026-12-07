@@ -1,7 +1,7 @@
 # Dotfiles AV: OpenCode + Zsh
 
 Osobisty flake Home Manager dla `mateusz.config.alergeek.me`: instrukcje OpenCode,
-skill `prototyping`, komenda `/grill-me` i Zsh z Twoim promptem Powerlevel10k.
+skills z wave-os, komenda `/grill-me` i Zsh z Twoim promptem Powerlevel10k.
 Obsługiwany profil AV: **x86_64-linux**, Ubuntu z multi-user Nix.
 
 ## Podpięcie do panelu
@@ -43,7 +43,7 @@ Nie aktywuj profilu AV na swoim laptopie — do lokalnego użycia importuj modu�
 | --- | --- |
 | `~/.config/opencode/opencode.json`, providery, MCP, Incus, sekrety, instalacja OpenCode | infrastruktura AV / panel |
 | `~/.config/opencode/opencode.jsonc`, `AGENTS.md`, `commands/` | ten flake |
-| `~/.agents/skills/prototyping/` | ten flake |
+| wybrane `~/.agents/skills/<nazwa>/`, `~/.agents/notices/wave-os/` | ten flake |
 | `~/.zshrc`, `~/.zshenv`, `~/.zprofile`, `~/.p10k.zsh` | moduł shella |
 
 Osobisty plik `.jsonc` uzupełnia infrastrukturalny `.json`. Domyślny model
@@ -81,6 +81,9 @@ Flake eksportuje `homeModules.default`, `homeModules.opencode` i
     # Opcjonalnie: identyfikator modelu dostępnego na Twoim coordinatorze.
     # model = "provider/model";
     settings = { };
+    # Opcjonalnie zastąp listę domyślną:
+    # skills = [ "typescript" "good-css" "implementation-design" ];
+    # upstreamInstructions = [ "evidence" "transcribed-messages" ];
   };
 }
 ```
@@ -89,14 +92,51 @@ W zewnętrznym flake dodaj input `av-dotfiles.url = "github:OWNER/REPOSITORY"`.
 Nie importuj obu modułów osobno, jeżeli importujesz już `homeModules.default`.
 `av.shell.promptFile` pozwala podmienić plik Powerlevel10k.
 
-Instrukcje edytuj w `config/instructions/AGENTS.md`, skille w `config/skills/`,
-komendy w `config/commands/`. Zmiany publikuj w repozytorium dotfiles — nie
+Instrukcje AV edytuj w `config/instructions/AGENTS.md`, listę skills i sekcji
+upstream wybieraj przez opcje modułu, komendy edytuj w `config/commands/`.
+Zmiany publikuj w repozytorium dotfiles — nie
 w zarządzanych kopiach na coordinatorze. W `settings` nie zapisuj kluczy API,
 konfiguracji infrastrukturalnej ani deklaracji MCP.
 
-Celowo pominięto Worktrunk (AV wymaga jednego checkoutu), konta i routing modeli
-autora wave-os, ciężkie narzędzia audio/browser oraz pluginy samoczynnie
-wznawiające lub kompaktujące sesje. Źródła i adaptacje: [SOURCES.md](SOURCES.md).
+## Pełny katalog agents z wave-os
+
+`vendor/wave-os/agents/` zawiera **wszystkie 148 plików** z podanego katalogu
+upstream, przypięte do rewizji opisanej w [SOURCES.md](SOURCES.md):
+22 skills z referencjami, skryptami i obrazami, instrukcje, moduły Nix i NOTICE.
+Nie są to skrócone wersje.
+
+Domyślnie instalowanych jest **11 skills**:
+
+```text
+babysit-pr, elixir, experimental-discovery, good-css, implementation-design,
+leaving-pr-comments, prototype, prototyping, security-audit, typescript, unslop
+```
+
+Wymagania runtime nie są instalowane automatycznie: np. renderowanie filmów
+`unslop` wymaga Playwright i ffmpeg, a walidatory `security-audit` Node.js.
+Audyt wykonywalnego kodu wymaga też odpowiedniej izolacji. `babysit-pr` bez
+`pr_watch` obsługuje bieżący stan, bez ciągłego monitorowania.
+
+Pozostałe skills są zachowane, lecz wymagają świadomego opt-in przez
+`av.opencode.skills`:
+
+| Skill | Powód wyłączenia domyślnego |
+| --- | --- |
+| `agent-browser`, `camofox-browser` | wymagają dodatkowych narzędzi / hostowej usługi przeglądarki |
+| `delegation`, `theory-of-mind`, `sol-loop` | narzucają konkretny workflow lub modele autora |
+| `full-send`, `full-stop` | wymagają dodatkowych narzędzi i przepływu `sol-loop` |
+| `improve` | wariant execute wymaga osobnego worktree, sprzecznego z AV |
+| `agentic-coding-retro`, `make-evergreen`, `project-memory` | administracja historią, szerokie przebudowy lub lokalna pamięć Claude |
+
+Przed włączeniem przeczytaj pełny skill i sprawdź jego wymagania.
+Sekcje `evidence` i `transcribed-messages` są dołączane do instrukcji AV
+w oryginale. Pozostałe pozostają dostępne do przeglądu, ale nie są automatycznie
+włączane — zawierają m.in. reguły modeli, hostów i worktree autora.
+
+Modułów Nix ze snapshotu **nie importujemy**: odwołują się do reszty wave-os,
+konfigurują hostowe MCP i narzędzia. Adapterem jest `modules/opencode.nix`.
+Nie instalujemy Worktrunk, narzędzi audio/browser ani pluginów samoczynnie
+wznawiających lub kompaktujących sesje.
 
 ## Weryfikacja bez wdrożenia
 
