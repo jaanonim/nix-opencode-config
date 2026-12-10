@@ -69,6 +69,62 @@ w swoim terminalu. Sam flake nie instaluje fontów ani emulatora terminala.
 
 ## Ponowne użycie i zmiany
 
+### Lokalnie przez direnv (TUI i GUI forka AV)
+
+Flake udostępnia `devShells.x86_64-linux.local`: `opencode` i
+`opencode-desktop` z `Alergeek-Ventures/opencode`, przypięte przez `flake.lock`.
+Input forka jest pobierany płytko (`shallow=1`), a jego `nixpkgs` używa
+`follows = "nixpkgs"` tego flake.
+W nadrzędnym katalogu użyj:
+
+```sh
+watch_file nix-opencode-config/flake.nix nix-opencode-config/flake.lock
+watch_dir nix-opencode-config/config
+watch_dir nix-opencode-config/modules
+watch_dir nix-opencode-config/profiles
+watch_dir nix-opencode-config/scripts
+watch_dir nix-opencode-config/vendor
+use flake ./nix-opencode-config#local
+source ./nix-opencode-config/scripts/local-config.sh
+unset OPENCODE_CONFIG
+```
+
+Po `direnv allow` uruchamiaj `opencode` (TUI) lub `opencode-desktop` (GUI)
+z tego terminala. Nie zmienia to instalacji systemowej ani pozycji w menu
+aplikacji. Pierwsze wejście może wymagać zbudowania obu aplikacji; prywatny
+fork wymaga dostępu Git do repozytorium. Zamknij wcześniej uruchomione GUI,
+aby nie przekazało otwarcia do dotychczasowej instancji.
+
+`OPENCODE_CONFIG_SOURCE` wskazuje wygenerowany w Nix store pakiet konfiguracji.
+`OPENCODE_CONFIG_DIR` to zapisywalny lokalny katalog `.direnv/opencode-config`,
+zamiast zwykłego `~/.config/opencode`. Skrypt automatycznie podłącza wszystkie
+elementy pakietu, ale pozostawia `service.json` i inne pliki runtime zapisywalne
+i zachowuje je przy przeładowaniu. Osobny projektowy `opencode.json` nie jest
+potrzebny. Pakiet zawiera pliki wyliczone z modułu: ustawienia, złożone
+instrukcje, komendy, wybrane skills i notices. Nie ma osobnej ręcznej listy ani
+kopii. Zmiany obserwowanych plików przebudowują środowisko przy następnym
+promptcie; nie jest wykonywana aktywacja Home Manager ani zmiana shella.
+
+Lokalny profil dodatkowo ładuje `config/agents.json`: agentów `agent-build`,
+`review`, `explore`, `implement`, `mcp-worker` i wybór `agent-build` jako
+domyślnego. Ten plik jest źródłem ich promptów, modeli i uprawnień; nie jest
+włączany do profilu AV aktywowanego przez panel. `config/local.json` zawiera
+model główny, MCP i compaction, również wyłącznie dla profilu lokalnego.
+Klucz Context7 pozostaje referencją `{env:CONTEXT7_API_KEY}`, nie sekretem
+zapisanym w repozytorium lub Nix store.
+
+Sam pakiet konfiguracji można sprawdzić bez budowania aplikacji:
+
+```sh
+nix build ./nix-opencode-config#opencode-config --no-link
+```
+
+Aktualizacja forka jest świadoma, a nie wykonywana przy każdym wejściu:
+
+```sh
+nix flake update opencode-fork --flake ./nix-opencode-config
+```
+
 Flake eksportuje `homeModules.default`, `homeModules.opencode` i
 `homeModules.shell`. Moduły są opt-in i nie ustawiają tożsamości użytkownika:
 

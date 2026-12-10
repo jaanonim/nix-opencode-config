@@ -36,10 +36,33 @@
         "type": "github"
       }
     },
+    "opencode-fork": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796858875,
+        "narHash": "sha256-KoO3NBagXMORjl5g93BFQCjDifozGRip7z+xLvPGfj4=",
+        "ref": "ocfork/workspace-api",
+        "rev": "847773351ff97331630bac8ade8e997e283c5352",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/Alergeek-Ventures/opencode"
+      },
+      "original": {
+        "ref": "ocfork/workspace-api",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/Alergeek-Ventures/opencode"
+      }
+    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "opencode-fork": "opencode-fork"
       }
     }
   },

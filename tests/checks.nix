@@ -1,4 +1,4 @@
-{ pkgs, testHomes }:
+{ pkgs, testHomes, localConfig, localHome }:
 let
   upstream = ../vendor/wave-os/agents;
   countFiles = path:
@@ -40,4 +40,39 @@ let
       touch "$out"
     '';
 in
-pkgs.lib.mapAttrs checkHome testHomes
+pkgs.lib.mapAttrs checkHome testHomes // {
+  local-config =
+    let
+      agents = builtins.fromJSON (builtins.readFile ../config/agents.json);
+      localSettings = builtins.fromJSON (builtins.readFile ../config/local.json);
+      settings = builtins.fromJSON localHome.xdg.configFile."opencode/opencode.jsonc".text;
+    in
+    assert settings.default_agent == agents.default_agent;
+    assert builtins.all (name: settings.agents.${name} == agents.agents.${name})
+      (builtins.attrNames agents.agents);
+    assert builtins.all (name: settings.${name} == localSettings.${name})
+      (builtins.attrNames localSettings);
+    pkgs.runCommand "av-opencode-local-config-check" { } ''
+    test -s ${localConfig}/opencode.jsonc
+    test -s ${localConfig}/AGENTS.md
+    test -f ${localConfig}/commands/grill-me.md
+    test ! -e ${localConfig}/.zshrc
+    test ! -e ${localConfig}/opencode.json
+    for skill in ${builtins.concatStringsSep " " localHome.av.opencode.skills}; do
+      test -f "${localConfig}/skills/$skill/SKILL.md"
+    done
+    export OPENCODE_CONFIG_SOURCE=${localConfig}
+    source ${../scripts/local-config.sh}
+    test -d "$OPENCODE_CONFIG_DIR"
+    test ! -L "$OPENCODE_CONFIG_DIR"
+    test -f "$OPENCODE_CONFIG_DIR/opencode.jsonc"
+    test -f "$OPENCODE_CONFIG_DIR/commands/grill-me.md"
+    printf '%s\n' '{"port":49374}' > "$OPENCODE_CONFIG_DIR/service.json.123.tmp"
+    mv "$OPENCODE_CONFIG_DIR/service.json.123.tmp" "$OPENCODE_CONFIG_DIR/service.json"
+    source ${../scripts/local-config.sh}
+    test -f "$OPENCODE_CONFIG_DIR/service.json"
+    test ! -L "$OPENCODE_CONFIG_DIR/service.json"
+    grep -q '"port":49374' "$OPENCODE_CONFIG_DIR/service.json"
+    touch "$out"
+  '';
+}
