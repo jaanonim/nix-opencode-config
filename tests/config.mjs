@@ -169,6 +169,10 @@ function validateSkills(root, expectedCount) {
   console.log(`${names.length} skills validated; ${documents} Markdown files checked for broken links`);
 }
 
-validateSkills(join(bundle, "skills"), 21);
-validateSkills(vendoredSkills, 22);
+for (const root of [join(bundle, "skills"), vendoredSkills]) {
+  for (const name of ["project-memory", "camofox-browser", "delegation"]) {
+    assert.ok(!existsSync(join(root, name)), `${root}: removed skill ${name}`);
+  }
+  validateSkills(root, 19);
+}
 console.log("PASS: local/sandbox permissions, shell guards, workflow agreements and both skill bundles");

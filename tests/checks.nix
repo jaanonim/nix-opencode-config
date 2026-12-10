@@ -31,7 +31,7 @@ let
     assert settings.permissions == [ { action = "*"; resource = "*"; effect = "allow"; } ];
     assert cli.keybinds."agent.cycle" == "tab";
     assert home.config.systemd.user.enable == false;
-    assert countFiles upstream == 148;
+    assert countFiles upstream == 143;
     assert builtins.length home.config.av.opencode.skills == 11;
     assert !(files ? ".agents/skills/camofox-browser");
     assert !(files ? ".agents/skills/improve");
@@ -73,7 +73,9 @@ pkgs.lib.mapAttrs checkHome testHomes // {
       localSettings = builtins.fromJSON (builtins.readFile ../config/local.json);
       settings = builtins.fromJSON localHome.xdg.configFile."opencode/opencode.jsonc".text;
       skillNames = builtins.attrNames (
-        pkgs.lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir upstreamSkills)
+        pkgs.lib.filterAttrs (name: kind:
+          kind == "directory" && !(builtins.elem name [ "project-memory" "camofox-browser" "delegation" ])
+        ) (builtins.readDir upstreamSkills)
       );
     in
     assert settings.default_agent == agents.default_agent;
@@ -90,6 +92,14 @@ pkgs.lib.mapAttrs checkHome testHomes // {
     test -f ${localConfig}/commands/grill-me.md
     test ! -e ${localConfig}/.zshrc
     test ! -e ${localConfig}/opencode.json
+    for skill in project-memory camofox-browser delegation; do
+      test ! -e "${localConfig}/skills/$skill"
+      test ! -e "${vendorSkills}/$skill"
+    done
+    ${builtins.concatStringsSep "\n" (map (name: ''
+      cmp ${../config/skills}/${name}/SKILL.md ${localConfig}/skills/${name}/SKILL.md
+      cmp ${../config/skills}/${name}/SKILL.md ${vendorSkills}/${name}/SKILL.md
+    '') [ "implementation-design" "make-evergreen" "theory-of-mind" ])}
     for skill in ${builtins.concatStringsSep " " skillNames}; do
       test -f "${localConfig}/skills/$skill/SKILL.md"
     done

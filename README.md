@@ -148,8 +148,10 @@ Sandboxowe `allow` usuwa prompty narzędziowe, nie zasady bezpieczeństwa ani
 granice zleconego zadania. Późniejsze konfiguracje projektowe i jawne reguły
 per agent spoza tego flake mogą zmienić efektywną politykę OpenCode.
 
-Lokalny profil ładuje **wszystkie 21 skills** z
+Lokalny profil ładuje **19 skills** z
 `wave-skills/modules/home/agents/skills`, wraz z ich referencjami i skryptami.
+Pakowanie wyklucza `project-memory`, `camofox-browser` i `delegation`
+(ostatniego nie ma w bieżącym lokalnym upstreamie).
 Input `wave-skills` jest przypięty w `flake.lock`; aktualizacja:
 
 ```sh
@@ -165,9 +167,12 @@ modelu skilla odpowiednim dostępnym modelem; brak wymaganego narzędzia jest
 blokadą, nie powodem do udawania pełnego workflow. Profil panelu nadal używa
 11 skills z vendora, opisanych poniżej.
 
-Oba profile używają `lib/skills.nix`, który poprawia YAML opisu
-`project-memory` w wygenerowanym pakiecie. Snapshoty źródłowe i pozostałe
-pliki skills nie są modyfikowane.
+Oba profile używają `lib/skills.nix`: wspólnych wykluczeń oraz lokalnych
+entrypointów z `config/skills/` dla `implementation-design`, `make-evergreen`
+i `theory-of-mind`. Referencje upstream pozostają dostępne. Pierwszy skill
+dotyczy implementacji, drugi ograniczonego refaktoru bez zmiany zachowania,
+a trzeci czytelności dla odbiorcy bez historii rozmowy, bez obowiązkowego
+delegowania lub konkretnego modelu.
 
 Sam pakiet konfiguracji można sprawdzić bez budowania aplikacji:
 
@@ -212,12 +217,13 @@ Zmiany publikuj w repozytorium dotfiles — nie
 w zarządzanych kopiach na coordinatorze. W `settings` nie zapisuj kluczy API,
 konfiguracji infrastrukturalnej ani deklaracji MCP.
 
-## Pełny katalog agents z wave-os
+## Katalog agents z wave-os
 
-`vendor/wave-os/agents/` zawiera **wszystkie 148 plików** z podanego katalogu
-upstream, przypięte do rewizji opisanej w [SOURCES.md](SOURCES.md):
-22 skills z referencjami, skryptami i obrazami, instrukcje, moduły Nix i NOTICE.
-Nie są to skrócone wersje.
+`vendor/wave-os/agents/` zawiera **143 pliki** ze snapshotu upstream,
+przypiętego do rewizji opisanej w [SOURCES.md](SOURCES.md):
+19 skills z referencjami, skryptami i obrazami, instrukcje, moduły Nix i NOTICE.
+Usunięto katalogi `project-memory`, `camofox-browser` i `delegation`;
+trzy lokalne entrypointy są nakładane podczas pakowania, jak opisano wyżej.
 
 W profilu AV/panelu domyślnie instalowanych jest **11 skills**:
 
@@ -236,11 +242,13 @@ Pozostałe vendored skills są zachowane, lecz w profilu AV/panelu wymagają św
 
 | Skill | Powód wyłączenia domyślnego |
 | --- | --- |
-| `agent-browser`, `camofox-browser` | wymagają dodatkowych narzędzi / hostowej usługi przeglądarki |
-| `delegation`, `theory-of-mind`, `sol-loop` | narzucają konkretny workflow lub modele autora |
+| `agent-browser` | wymaga dodatkowego narzędzia przeglądarkowego |
+| `sol-loop` | narzuca konkretny workflow review i preferowane modele |
+| `theory-of-mind` | pomocniczy przegląd komunikacji; lokalna wersja nie wymaga delegowania |
 | `full-send`, `full-stop` | wymagają dodatkowych narzędzi i przepływu `sol-loop` |
 | `improve` | wariant execute wymaga osobnego worktree, sprzecznego z AV |
-| `agentic-coding-retro`, `make-evergreen`, `project-memory` | administracja historią, szerokie przebudowy lub lokalna pamięć Claude |
+| `agentic-coding-retro` | analiza prywatnej historii sesji |
+| `make-evergreen` | świadomie zlecany refaktor; lokalna wersja wymaga ograniczenia zakresu i zachowania kontraktów |
 
 Przed włączeniem przeczytaj pełny skill i sprawdź jego wymagania.
 Sekcje `evidence` i `transcribed-messages` są dołączane do instrukcji AV
@@ -263,8 +271,8 @@ Pierwsze polecenie buduje profile testowe `dev` i `coordinator` oraz sprawdza,
 że nie zarządzają infrastrukturalnym JSON-em i nie ustawiają modeli, MCP,
 providerów, pluginów ani eksperymentalnych ustawień. Dodatkowo sprawdza
 rozdzielenie polityk local/sandbox dla agentów przy użyciu ewaluatora z przypiętego forka,
-frontmatter wszystkich 21 lokalnych i 22 vendored skills po normalizacji
-oraz istnienie celów względnych linków Markdown. Nie wykonuje połączeń z
+frontmatter obu zestawów po 19 skills, brak trzech usuniętych skills,
+zgodność lokalnych entrypointów oraz istnienie celów względnych linków Markdown. Nie wykonuje połączeń z
 modelami ani MCP; testy nie zmieniają rzeczywistego HOME.
 
 Drugie tworzy osobny HOME pod `/tmp/opencode`, buduje target tak jak panel,

@@ -1,9 +1,19 @@
 { pkgs, source }:
-
-# Keep upstream snapshots intact; both installation paths use the same fix.
+let
+  excluded = [ "project-memory" "camofox-browser" "delegation" ];
+  names = builtins.filter
+    (name: (builtins.readDir source).${name} == "directory" && !(builtins.elem name excluded))
+    (builtins.attrNames (builtins.readDir source));
+  overrides = ../config/skills;
+in
+# Apply the same exclusions and local entrypoints to both upstream sources.
 pkgs.runCommand "opencode-skills" { } ''
-  cp -R ${source} "$out"
-  chmod u+w "$out/project-memory" "$out/project-memory/SKILL.md"
-  substituteInPlace "$out/project-memory/SKILL.md" \
-    --replace-fail 'description:' 'description: >-'
+  mkdir -p "$out"
+  ${builtins.concatStringsSep "\n" (map (name: ''
+    cp -R ${source}/${name} "$out/${name}"
+  '') names)}
+  ${builtins.concatStringsSep "\n" (map (name: ''
+    chmod u+w "$out/${name}/SKILL.md"
+    cp ${overrides}/${name}/SKILL.md "$out/${name}/SKILL.md"
+  '') [ "implementation-design" "make-evergreen" "theory-of-mind" ])}
 ''

@@ -9,12 +9,14 @@ unclassified tools, preserves read-oriented tool access and explicit bans,
 and narrows shell exceptions that could execute code or mutate files.
 The sandbox profile instead uses a single allow-all rule.
 
-## Local profile: complete current skills
+## Local profile: filtered current skills
 
-The local dev shell loads the entire `modules/home/agents/skills/` directory
+The local dev shell packages the `modules/home/agents/skills/` directory
 from the non-flake `wave-skills` input, currently pinned to
 [`4c7cf071155c9f3ac0d95b7c5ce5d4d60be7c57b`](https://github.com/kosciak9/wave-os/commit/4c7cf071155c9f3ac0d95b7c5ce5d4d60be7c57b)
-in `flake.lock`. All 21 skills and their supporting files are retained.
+in `flake.lock`. Of its 21 skills, `project-memory` and `camofox-browser` are
+excluded; `delegation` is also excluded if reintroduced upstream. The resulting
+19 skills retain their supporting files.
 The complete source repository, including upstream notices, is retained by
 the Nix input. No upstream Nix modules or runtime dependencies are activated.
 
@@ -23,8 +25,9 @@ the Nix input. No upstream Nix modules or runtime dependencies are activated.
 Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
 [`40c537d68abf0506c0511bf848c858acc2fdd11c`](https://github.com/kosciak9/wave-os/commit/40c537d68abf0506c0511bf848c858acc2fdd11c):
 
-- The complete `modules/home/agents/` directory — copied unchanged to
-  `vendor/wave-os/agents/`, including references, scripts, images and notices.
+- The `modules/home/agents/` directory — copied to `vendor/wave-os/agents/`,
+  including references, scripts, images and notices, with `project-memory`,
+  `camofox-browser` and `delegation` removed (19 skills, 143 files remain).
   See `vendor/wave-os/README.md` for the activation boundary.
 - `modules/home/agents/instructions/` — working-agreement topics, consolidated
   and adapted as `config/instructions/AGENTS.md`. Selected original sections
@@ -33,9 +36,12 @@ Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
 
 The initial shortened `prototyping` adaptation was replaced by the complete
 original skill. Skills are installed with all their supporting files.
-The shared `lib/skills.nix` packaging step changes only `project-memory`'s
-description to a folded YAML scalar so its embedded colon parses correctly,
-in both profiles. Source snapshots remain unchanged. `grill-me` and the AV
+The shared `lib/skills.nix` packaging step applies the exclusions to both
+profiles and replaces three entrypoints with local adaptations from
+`config/skills/`: `implementation-design` (scoped implementation),
+`make-evergreen` (behavior-preserving cleanup), and `theory-of-mind`
+(self-contained communication without mandatory model calls). Their supporting
+files and upstream notices are retained. `grill-me` and the AV
 working agreements remain adaptations; the agreements take precedence over
 author-specific standing authorizations and provide a fallback when a skill's
 preferred model is unavailable.

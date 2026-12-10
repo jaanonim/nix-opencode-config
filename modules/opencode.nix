@@ -3,7 +3,9 @@ let
   cfg = config.av.opencode;
   upstream = ../vendor/wave-os/agents;
   skillNames = builtins.attrNames (
-    lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir (upstream + "/skills"))
+    lib.filterAttrs (name: kind:
+      kind == "directory" && builtins.pathExists (upstream + "/skills/${name}/SKILL.md")
+    ) (builtins.readDir (upstream + "/skills"))
   );
   preparedSkills = import ../lib/skills.nix { inherit pkgs; source = upstream + "/skills"; };
   instructionNames = [
