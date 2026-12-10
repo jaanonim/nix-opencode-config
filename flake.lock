@@ -62,7 +62,24 @@
       "inputs": {
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "opencode-fork": "opencode-fork"
+        "opencode-fork": "opencode-fork",
+        "wave-skills": "wave-skills"
+      }
+    },
+    "wave-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796901292,
+        "narHash": "sha256-8MyB5A5u4fA8rnSqpxyAEmu+x5zuDUisI+9FwJzImSg=",
+        "owner": "kosciak9",
+        "repo": "wave-os",
+        "rev": "4c7cf071155c9f3ac0d95b7c5ce5d4d60be7c57b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kosciak9",
+        "repo": "wave-os",
+        "type": "github"
       }
     }
   },

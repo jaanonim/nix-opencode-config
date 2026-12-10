@@ -42,7 +42,7 @@ Nie aktywuj profilu AV na swoim laptopie — do lokalnego użycia importuj modu�
 | Pliki / ustawienia | Właściciel |
 | --- | --- |
 | `~/.config/opencode/opencode.json`, providery, MCP, Incus, sekrety, instalacja OpenCode | infrastruktura AV / panel |
-| `~/.config/opencode/opencode.jsonc`, `AGENTS.md`, `commands/` | ten flake |
+| `~/.config/opencode/opencode.jsonc`, `cli.json`, `AGENTS.md`, `commands/` | ten flake |
 | wybrane `~/.agents/skills/<nazwa>/`, `~/.agents/notices/wave-os/` | ten flake |
 | `~/.zshrc`, `~/.zshenv`, `~/.zprofile`, `~/.p10k.zsh` | moduł shella |
 
@@ -80,6 +80,7 @@ W nadrzędnym katalogu użyj:
 ```sh
 watch_file nix-opencode-config/flake.nix nix-opencode-config/flake.lock
 watch_dir nix-opencode-config/config
+watch_dir nix-opencode-config/lib
 watch_dir nix-opencode-config/modules
 watch_dir nix-opencode-config/profiles
 watch_dir nix-opencode-config/scripts
@@ -107,11 +108,66 @@ promptcie; nie jest wykonywana aktywacja Home Manager ani zmiana shella.
 
 Lokalny profil dodatkowo ładuje `config/agents.json`: agentów `agent-build`,
 `review`, `explore`, `implement`, `mcp-worker` i wybór `agent-build` jako
-domyślnego. Ten plik jest źródłem ich promptów, modeli i uprawnień; nie jest
+domyślnego. Ten plik jest źródłem ich promptów i modeli, bez reguł uprawnień; nie jest
 włączany do profilu AV aktywowanego przez panel. `config/local.json` zawiera
 model główny, MCP i compaction, również wyłącznie dla profilu lokalnego.
 Klucz Context7 pozostaje referencją `{env:CONTEXT7_API_KEY}`, nie sekretem
 zapisanym w repozytorium lub Nix store.
+
+Uprawnienia zależą od **środowiska**, nie od roli agenta:
+
+| Profil | Wybór | Polityka |
+| --- | --- | --- |
+| Lokalny dev shell i domyślny import modułu | `permissionProfile = "local"` | wspólne reguły z `config/permissions.local.json` |
+| AV/panel (`dev` i `coordinator`) | `permissionProfile = "sandbox"` | jedna globalna reguła `*` → `allow` |
+
+`profiles/av.nix` wybiera sandbox, a lokalny dev shell jawnie przełącza go na
+local. `config/agents.json` nie zawiera nadpisań per agent; wszystkie lokalne
+role, w tym dodatkowy agent `av`, dziedziczą tę samą politykę. Podział pracy
+manager/reviewer/worker pozostaje w promptach, nie w blokadach narzędzi.
+
+Lokalna polityka jest adaptacją `config/opencode/permissions.json` z dotfiles
+NixOS użytkownika; tamten plik nie jest zmieniany ani potrzebny do budowania flake:
+
+- Zwykłe odczyty, wyszukiwanie, skills, sprawdzanie modeli, delegowanie,
+  Context7 oraz podstawowe odczytowe polecenia shella są dozwolone.
+- Edycje poza `/tmp/opencode`, inne polecenia shella, operacje destrukcyjne
+  (także reset z `--hard` i `git clean`), nieznane narzędzia i MCP wymagają zgody.
+  Zachowane są zakazy globalnego instalowania pakietów i bezpośredniego
+  odczytu `.env`, `.envrc` oraz `.env.*`; `.env.example` można czytać.
+- Nie kopiujemy szerokich wyjątków `git branch *`, `find *`, `fd *`, `jq *`
+  ani poleceń budujących Nix: mogą zmieniać stan lub uruchamiać kod.
+  Przekierowania, odwołania do wrażliwych ścieżek, `--output` i opcje
+  uruchamiające pomocnicze programy wymagają zgody także w zwykle dozwolonych
+  poleceniach.
+
+To bramki per narzędzie, **nie izolacja systemowa**: reguły `read` nie filtrują
+wyników grep ani nie ograniczają plików czytanych przez zatwierdzony shell/MCP.
+Nie należy trzymać sekretów w materiale przeszukiwanym przez agenta.
+Sandboxowe `allow` usuwa prompty narzędziowe, nie zasady bezpieczeństwa ani
+granice zleconego zadania. Późniejsze konfiguracje projektowe i jawne reguły
+per agent spoza tego flake mogą zmienić efektywną politykę OpenCode.
+
+Lokalny profil ładuje **wszystkie 21 skills** z
+`wave-skills/modules/home/agents/skills`, wraz z ich referencjami i skryptami.
+Input `wave-skills` jest przypięty w `flake.lock`; aktualizacja:
+
+```sh
+nix flake update wave-skills --flake ./nix-opencode-config
+```
+
+Nie importujemy modułów Nix upstream ani nie instalujemy zależności runtime
+tych skills. Niektóre zawierają workflow autora, wymagania modeli, worktree lub
+narzędzi przeglądarkowych — włączenie skilla nie zmienia lokalnych zasad pracy
+ani nie oznacza dostępności tych narzędzi lub pełnomocnictw autora. Wspólne
+instrukcje wymagają sprawdzenia dostępnych modeli i zastąpienia niedostępnego
+modelu skilla odpowiednim dostępnym modelem; brak wymaganego narzędzia jest
+blokadą, nie powodem do udawania pełnego workflow. Profil panelu nadal używa
+11 skills z vendora, opisanych poniżej.
+
+Oba profile używają `lib/skills.nix`, który poprawia YAML opisu
+`project-memory` w wygenerowanym pakiecie. Snapshoty źródłowe i pozostałe
+pliki skills nie są modyfikowane.
 
 Sam pakiet konfiguracji można sprawdzić bez budowania aplikacji:
 
@@ -134,6 +190,8 @@ Flake eksportuje `homeModules.default`, `homeModules.opencode` i
   av.shell.enable = true;
   av.opencode = {
     enable = true;
+    # Domyślnie "local"; "sandbox" tylko dla zaufanego, jednorazowego środowiska.
+    permissionProfile = "local";
     # Opcjonalnie: identyfikator modelu dostępnego na Twoim coordinatorze.
     # model = "provider/model";
     settings = { };
@@ -161,7 +219,7 @@ upstream, przypięte do rewizji opisanej w [SOURCES.md](SOURCES.md):
 22 skills z referencjami, skryptami i obrazami, instrukcje, moduły Nix i NOTICE.
 Nie są to skrócone wersje.
 
-Domyślnie instalowanych jest **11 skills**:
+W profilu AV/panelu domyślnie instalowanych jest **11 skills**:
 
 ```text
 babysit-pr, elixir, experimental-discovery, good-css, implementation-design,
@@ -173,7 +231,7 @@ Wymagania runtime nie są instalowane automatycznie: np. renderowanie filmów
 Audyt wykonywalnego kodu wymaga też odpowiedniej izolacji. `babysit-pr` bez
 `pr_watch` obsługuje bieżący stan, bez ciągłego monitorowania.
 
-Pozostałe skills są zachowane, lecz wymagają świadomego opt-in przez
+Pozostałe vendored skills są zachowane, lecz w profilu AV/panelu wymagają świadomego opt-in przez
 `av.opencode.skills`:
 
 | Skill | Powód wyłączenia domyślnego |
@@ -203,7 +261,11 @@ bash tests/activation.sh
 
 Pierwsze polecenie buduje profile testowe `dev` i `coordinator` oraz sprawdza,
 że nie zarządzają infrastrukturalnym JSON-em i nie ustawiają modeli, MCP,
-providerów, pluginów ani eksperymentalnych ustawień.
+providerów, pluginów ani eksperymentalnych ustawień. Dodatkowo sprawdza
+rozdzielenie polityk local/sandbox dla agentów przy użyciu ewaluatora z przypiętego forka,
+frontmatter wszystkich 21 lokalnych i 22 vendored skills po normalizacji
+oraz istnienie celów względnych linków Markdown. Nie wykonuje połączeń z
+modelami ani MCP; testy nie zmieniają rzeczywistego HOME.
 
 Drugie tworzy osobny HOME pod `/tmp/opencode`, buduje target tak jak panel,
 sprawdza ochronę istniejącego `.zshrc`, aktywuje dwukrotnie i testuje zachowanie

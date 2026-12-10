@@ -1,5 +1,25 @@
 # Sources
 
+## Local permission policy
+
+`config/permissions.local.json` is adapted from the user's NixOS dotfiles
+`config/opencode/permissions.json`. The source file is not modified or read
+at flake evaluation time. The adaptation adds an ask-by-default policy for
+unclassified tools, preserves read-oriented tool access and explicit bans,
+and narrows shell exceptions that could execute code or mutate files.
+The sandbox profile instead uses a single allow-all rule.
+
+## Local profile: complete current skills
+
+The local dev shell loads the entire `modules/home/agents/skills/` directory
+from the non-flake `wave-skills` input, currently pinned to
+[`4c7cf071155c9f3ac0d95b7c5ce5d4d60be7c57b`](https://github.com/kosciak9/wave-os/commit/4c7cf071155c9f3ac0d95b7c5ce5d4d60be7c57b)
+in `flake.lock`. All 21 skills and their supporting files are retained.
+The complete source repository, including upstream notices, is retained by
+the Nix input. No upstream Nix modules or runtime dependencies are activated.
+
+## Vendored snapshot: AV/panel profile
+
 Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
 [`40c537d68abf0506c0511bf848c858acc2fdd11c`](https://github.com/kosciak9/wave-os/commit/40c537d68abf0506c0511bf848c858acc2fdd11c):
 
@@ -12,8 +32,13 @@ Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
 - `modules/home/opencode/config/commands/grill-me.md` — adapted as `config/commands/grill-me.md`.
 
 The initial shortened `prototyping` adaptation was replaced by the complete
-original skill. Skills are installed unchanged with all their supporting
-files; `grill-me` and the AV working agreements remain adaptations.
+original skill. Skills are installed with all their supporting files.
+The shared `lib/skills.nix` packaging step changes only `project-memory`'s
+description to a folded YAML scalar so its embedded colon parses correctly,
+in both profiles. Source snapshots remain unchanged. `grill-me` and the AV
+working agreements remain adaptations; the agreements take precedence over
+author-specific standing authorizations and provide a fallback when a skill's
+preferred model is unavailable.
 
 All upstream `NOTICE-*.md` files are preserved and installed under
 `~/.agents/notices/wave-os/`; Elixir's own notice is included in its skill.

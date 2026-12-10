@@ -1,10 +1,11 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.av.opencode;
   upstream = ../vendor/wave-os/agents;
   skillNames = builtins.attrNames (
     lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir (upstream + "/skills"))
   );
+  preparedSkills = import ../lib/skills.nix { inherit pkgs; source = upstream + "/skills"; };
   instructionNames = [
     "communication" "delegation" "evidence" "execution" "managed" "model-routing"
     "opencode" "sandbox-previews" "transcribed-messages" "ui-changes" "ui-previews" "worktrees"
@@ -12,8 +13,14 @@ let
   notices = lib.filterAttrs
     (name: kind: kind == "regular" && lib.hasPrefix "NOTICE-" name)
     (builtins.readDir upstream);
+  permissions =
+    if cfg.permissionProfile == "sandbox" then
+      [ { action = "*"; resource = "*"; effect = "allow"; } ]
+    else
+      builtins.fromJSON (builtins.readFile ../config/permissions.local.json);
   settings = {
     "$schema" = "https://opencode.ai/config.json";
+    inherit permissions;
     update = "disable";
     default_agent = "av";
     agents.av = {
@@ -36,6 +43,11 @@ in
       type = lib.types.attrs;
       default = { };
       description = "Additional personal OpenCode settings. Never put secrets in Nix configuration.";
+    };
+    permissionProfile = lib.mkOption {
+      type = lib.types.enum [ "local" "sandbox" ];
+      default = "local";
+      description = "Environment policy: restrictive local permissions or allow-all for disposable AV sandboxes.";
     };
     skills = lib.mkOption {
       type = lib.types.listOf (lib.types.enum skillNames);
@@ -69,6 +81,9 @@ in
     # AV owns opencode.json. The personal overlay must use the .jsonc filename.
     # Deliberately do not use programs.opencode: it would also manage opencode.json.
     xdg.configFile = {
+      "opencode/cli.json".text = builtins.toJSON {
+        keybinds."agent.cycle" = "tab";
+      } + "\n";
       "opencode/opencode.jsonc".text =
         builtins.toJSON (lib.recursiveUpdate settings cfg.settings) + "\n";
       "opencode/AGENTS.md".text = lib.concatStringsSep "\n\n" (
@@ -85,7 +100,7 @@ in
       map (name: {
         name = ".agents/skills/${name}";
         value = {
-          source = upstream + "/skills/${name}";
+          source = preparedSkills + "/${name}";
           recursive = true;
         };
       }) cfg.skills

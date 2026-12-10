@@ -14,8 +14,10 @@ other parts of wave-os, and they configure host services, packages, models,
 worktrees and MCP integrations that this standalone AV flake does not own.
 
 The adapter is `modules/opencode.nix`. It installs selected skill directories
-without modifying their contents, copies notices to `~/.agents/notices/wave-os/`,
-and appends selected original instruction sections to the AV agreements.
+through `lib/skills.nix`, which normalizes `project-memory`'s YAML description
+in the generated package without modifying this snapshot. It also copies
+notices to `~/.agents/notices/wave-os/` and appends selected original instruction
+sections to the AV agreements.
 The rest of the snapshot is available for inspection and deliberate opt-in.
 
 ## Updating

@@ -20,6 +20,7 @@
   ];
 
   av.opencode.enable = true;
+  av.opencode.permissionProfile = lib.mkDefault "sandbox";
   av.shell.enable = true;
 
   # Ubuntu containers have no user systemd session. Do not manage OS services.

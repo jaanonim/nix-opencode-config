@@ -11,48 +11,30 @@
       url = "git+https://github.com/Alergeek-Ventures/opencode?ref=ocfork/workspace-api&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    wave-skills = {
+      url = "github:kosciak9/wave-os";
+      flake = false;
+    };
   };
 
   outputs =
-    { nixpkgs, home-manager, opencode-fork, ... }:
+    { nixpkgs, home-manager, opencode-fork, wave-skills, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+
       mkHome = extraModules: home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         modules = [ ./profiles/av.nix ] ++ extraModules;
       };
-      testHomes = {
-        dev = mkHome [ {
-          home.username = "dev";
-          home.homeDirectory = "/home/dev";
-        } ];
-        coordinator = mkHome [ {
-          home.username = "coordinator";
-          home.homeDirectory = "/var/lib/coordinator";
-        } ];
+
+      upstreamSkills = wave-skills + "/modules/home/agents/skills";
+      localHome = (mkHome [ ./profiles/local.nix ]).config;
+      localConfig = import ./lib/local-config.nix {
+        inherit pkgs;
+        home = localHome;
+        skills = upstreamSkills;
       };
-      # Reuse the module's evaluated files without activating Home Manager.
-      # New commands, selected skills and instructions automatically enter the bundle.
-      localHome = (mkHome [ {
-        home.username = "dev";
-        home.homeDirectory = "/home/dev";
-        av.opencode.settings = pkgs.lib.recursiveUpdate
-          (builtins.fromJSON (builtins.readFile ./config/agents.json))
-          (builtins.fromJSON (builtins.readFile ./config/local.json));
-      } ]).config;
-      localConfig = pkgs.linkFarm "opencode-local-config" (
-        pkgs.lib.mapAttrsToList (name: file: {
-          name = pkgs.lib.removePrefix "opencode/" name;
-          path = file.source;
-        }) (pkgs.lib.filterAttrs (name: _: pkgs.lib.hasPrefix "opencode/" name)
-          localHome.xdg.configFile)
-        ++ pkgs.lib.mapAttrsToList (name: file: {
-          name = pkgs.lib.removePrefix ".agents/" name;
-          path = file.source;
-        }) (pkgs.lib.filterAttrs (name: _: pkgs.lib.hasPrefix ".agents/" name)
-          localHome.home.file)
-      );
     in
     {
       homeModules = {
@@ -78,7 +60,8 @@
       };
 
       checks.${system} = import ./tests/checks.nix {
-        inherit pkgs testHomes localConfig localHome;
+        inherit pkgs mkHome localConfig localHome upstreamSkills;
+        permissionPolicy = opencode-fork + "/packages/core/src/permission/policy.ts";
       };
     };
 }
