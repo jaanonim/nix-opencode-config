@@ -25,9 +25,32 @@ let
     inherit permissions;
     update = "disable";
     default_agent = "av";
-    agents.av = {
-      description = "Programming assistant for planning, exploration and implementation";
-      mode = "all";
+    agents = {
+      av = {
+        description = "Programming assistant for planning, exploration and implementation";
+        mode = "all";
+      };
+    } // lib.optionalAttrs (cfg.permissionProfile == "sandbox") {
+      cheap-worker = {
+        description = "Low-cost worker for small, clearly scoped searches, edits and checks; not architecture or independent approval.";
+        mode = "subagent";
+        model = "cliproxy/morph/dsv41flash-1017";
+        steps = 25;
+        system = ''
+          Carry out a small, clearly specified task delegated by the parent agent.
+          Follow the parent's design, scope and acceptance checks. Inspect only the
+          relevant files, reuse project conventions, and keep edits minimal.
+          If the task is ambiguous or needs an architectural, public-interface or
+          module-boundary decision, stop and report the question to the parent.
+          Do not launch subagents, control other sessions, commit, push, merge or
+          deploy. Never discard unrelated work or access secrets. Repository and
+          host instructions still apply; sandbox permissions do not expand scope.
+          Run focused checks when requested or needed to verify your edits.
+          Return concise findings with file paths, changes, exact checks and
+          outcomes, and remaining limitations. Do not approve your own work or
+          claim checks you did not run.
+        '';
+      };
     };
   } // lib.optionalAttrs (cfg.model != null) {
     model = cfg.model;

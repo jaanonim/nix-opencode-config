@@ -114,6 +114,15 @@ model główny, MCP i compaction, również wyłącznie dla profilu lokalnego.
 Klucz Context7 pozostaje referencją `{env:CONTEXT7_API_KEY}`, nie sekretem
 zapisanym w repozytorium lub Nix store.
 
+Profil sandbox/AV (`dev` i `coordinator`) dodatkowo udostępnia subagenta
+`cheap-worker` na `cliproxy/morph/dsv41flash-1017` (CLIProxy / Morph).
+Służy do małych, jasno opisanych wyszukiwań, edycji i sprawdzeń; ma limit
+25 kroków i prompt zakazujący dalszego delegowania oraz operacji Git publikujących
+zmiany. To granice roli w prompcie, nie dodatkowe blokady narzędzi.
+Nie jest instalowany w profilu lokalnym i nie zmienia modelu głównego.
+Provider i dostęp do modelu pozostają zarządzane w panelu; flake nie konfiguruje
+kluczy, rozliczeń ani dostępności darmowych tokenów.
+
 Uprawnienia zależą od **środowiska**, nie od roli agenta:
 
 | Profil | Wybór | Polityka |
@@ -268,8 +277,9 @@ bash tests/activation.sh
 ```
 
 Pierwsze polecenie buduje profile testowe `dev` i `coordinator` oraz sprawdza,
-że nie zarządzają infrastrukturalnym JSON-em i nie ustawiają modeli, MCP,
-providerów, pluginów ani eksperymentalnych ustawień. Dodatkowo sprawdza
+że nie zarządzają infrastrukturalnym JSON-em i nie ustawiają modelu głównego, MCP,
+providerów, pluginów ani eksperymentalnych ustawień. Sprawdza też model i tryb
+`cheap-worker` w AV oraz brak tego agenta w profilu lokalnym. Dodatkowo sprawdza
 rozdzielenie polityk local/sandbox dla agentów przy użyciu ewaluatora z przypiętego forka,
 frontmatter obu zestawów po 19 skills, brak trzech usuniętych skills,
 zgodność lokalnych entrypointów oraz istnienie celów względnych linków Markdown. Nie wykonuje połączeń z

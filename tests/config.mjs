@@ -27,6 +27,7 @@ const expect = (settings, name, action, resource, expected) =>
     expected, `${name}: ${action} ${resource}`);
 
 assert.equal(config.default_agent, "agent-build");
+assert.equal(agents["cheap-worker"], undefined, "cheap-worker must not be installed locally");
 for (const name of ["review", "explore", "implement", "mcp-worker"]) {
   assert.equal(agents[name].mode, "subagent");
 }
@@ -100,6 +101,11 @@ for (const name of Object.keys(agents)) {
 }
 for (const [profile, settings] of Object.entries(sandboxes)) {
   assert.equal(settings.default_agent, "av", `${profile}: preserve the sandbox default`);
+  assert.equal(settings.model, undefined, `${profile}: preserve the main model`);
+  assert.equal(settings.agents["cheap-worker"].mode, "subagent");
+  assert.equal(settings.agents["cheap-worker"].model, "cliproxy/morph/dsv41flash-1017");
+  assert.equal(settings.agents["cheap-worker"].steps, 25);
+  assert.ok(settings.agents["cheap-worker"].system.length > 0);
   assert.deepEqual(settings.permissions, [{ action: "*", resource: "*", effect: "allow" }]);
   // Include built-ins and panel-provided agents not declared by this repository.
   for (const name of new Set([...Object.keys(settings.agents), "build", "general", "explore", "panel-agent"])) {

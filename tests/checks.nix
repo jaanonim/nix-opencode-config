@@ -27,6 +27,8 @@ let
     assert !(settings ? plugins);
     assert !(settings ? experimental);
     assert !(settings ? model);
+    assert settings.agents."cheap-worker".mode == "subagent";
+    assert settings.agents."cheap-worker".model == "cliproxy/morph/dsv41flash-1017";
     assert home.config.av.opencode.permissionProfile == "sandbox";
     assert settings.permissions == [ { action = "*"; resource = "*"; effect = "allow"; } ];
     assert cli.keybinds."agent.cycle" == "tab";
@@ -79,6 +81,7 @@ pkgs.lib.mapAttrs checkHome testHomes // {
       );
     in
     assert settings.default_agent == agents.default_agent;
+    assert !(settings.agents ? cheap-worker);
     assert localHome.av.opencode.permissionProfile == "local";
     assert settings.permissions == builtins.fromJSON (builtins.readFile ../config/permissions.local.json);
     assert builtins.all (name: settings.agents.${name} == agents.agents.${name})
