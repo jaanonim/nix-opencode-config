@@ -77,15 +77,23 @@ in
     skills = lib.mkOption {
       type = lib.types.listOf (lib.types.enum skillNames);
       default = [
+        "agent-browser"
+        "agentic-coding-retro"
         "babysit-pr"
         "elixir"
         "experimental-discovery"
+        "full-send"
+        "full-stop"
         "good-css"
         "implementation-design"
+        "improve"
         "leaving-pr-comments"
+        "make-evergreen"
         "prototype"
         "prototyping"
         "security-audit"
+        "sol-loop"
+        "theory-of-mind"
         "typescript"
         "unslop"
       ];

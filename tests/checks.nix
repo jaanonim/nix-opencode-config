@@ -34,9 +34,14 @@ let
     assert cli.keybinds."agent.cycle" == "tab";
     assert home.config.systemd.user.enable == false;
     assert countFiles upstream == 143;
-    assert builtins.length home.config.av.opencode.skills == 11;
+    assert home.config.av.opencode.skills == [
+      "agent-browser" "agentic-coding-retro" "babysit-pr" "elixir"
+      "experimental-discovery" "full-send" "full-stop" "good-css"
+      "implementation-design" "improve" "leaving-pr-comments" "make-evergreen"
+      "prototype" "prototyping" "security-audit" "sol-loop" "theory-of-mind"
+      "typescript" "unslop"
+    ];
     assert !(files ? ".agents/skills/camofox-browser");
-    assert !(files ? ".agents/skills/improve");
     assert files ? ".agents/notices/wave-os/NOTICE-unslop.md";
     assert pkgs.lib.hasInfix "# Evidence and source links"
       home.config.xdg.configFile."opencode/AGENTS.md".text;

@@ -173,8 +173,8 @@ narzędzi przeglądarkowych — włączenie skilla nie zmienia lokalnych zasad p
 ani nie oznacza dostępności tych narzędzi lub pełnomocnictw autora. Wspólne
 instrukcje wymagają sprawdzenia dostępnych modeli i zastąpienia niedostępnego
 modelu skilla odpowiednim dostępnym modelem; brak wymaganego narzędzia jest
-blokadą, nie powodem do udawania pełnego workflow. Profil panelu nadal używa
-11 skills z vendora, opisanych poniżej.
+blokadą, nie powodem do udawania pełnego workflow. Profil panelu używa
+19 skills z vendora, opisanych poniżej.
 
 Oba profile używają `lib/skills.nix`: wspólnych wykluczeń oraz lokalnych
 entrypointów z `config/skills/` dla `implementation-design`, `make-evergreen`
@@ -234,11 +234,13 @@ przypiętego do rewizji opisanej w [SOURCES.md](SOURCES.md):
 Usunięto katalogi `project-memory`, `camofox-browser` i `delegation`;
 trzy lokalne entrypointy są nakładane podczas pakowania, jak opisano wyżej.
 
-W profilu AV/panelu domyślnie instalowanych jest **11 skills**:
+W profilu AV/panelu domyślnie instalowanych jest **19 skills**:
 
 ```text
-babysit-pr, elixir, experimental-discovery, good-css, implementation-design,
-leaving-pr-comments, prototype, prototyping, security-audit, typescript, unslop
+agent-browser, agentic-coding-retro, babysit-pr, elixir, experimental-discovery,
+full-send, full-stop, good-css, implementation-design, improve,
+leaving-pr-comments, make-evergreen, prototype, prototyping, security-audit,
+sol-loop, theory-of-mind, typescript, unslop
 ```
 
 Wymagania runtime nie są instalowane automatycznie: np. renderowanie filmów
@@ -246,20 +248,11 @@ Wymagania runtime nie są instalowane automatycznie: np. renderowanie filmów
 Audyt wykonywalnego kodu wymaga też odpowiedniej izolacji. `babysit-pr` bez
 `pr_watch` obsługuje bieżący stan, bez ciągłego monitorowania.
 
-Pozostałe vendored skills są zachowane, lecz w profilu AV/panelu wymagają świadomego opt-in przez
-`av.opencode.skills`:
-
-| Skill | Powód wyłączenia domyślnego |
-| --- | --- |
-| `agent-browser` | wymaga dodatkowego narzędzia przeglądarkowego |
-| `sol-loop` | narzuca konkretny workflow review i preferowane modele |
-| `theory-of-mind` | pomocniczy przegląd komunikacji; lokalna wersja nie wymaga delegowania |
-| `full-send`, `full-stop` | wymagają dodatkowych narzędzi i przepływu `sol-loop` |
-| `improve` | wariant execute wymaga osobnego worktree, sprzecznego z AV |
-| `agentic-coding-retro` | analiza prywatnej historii sesji |
-| `make-evergreen` | świadomie zlecany refaktor; lokalna wersja wymaga ograniczenia zakresu i zachowania kontraktów |
-
-Przed włączeniem przeczytaj pełny skill i sprawdź jego wymagania.
+Listę można ograniczyć przez `av.opencode.skills`. Instalacja nie jest zgodą na
+wykonanie workflow: `full-send`, `full-stop` i `make-evergreen` wymagają jawnego
+zlecenia, a `agentic-coding-retro` dotyczy prywatnej historii sesji. Przed użyciem
+przeczytaj pełny skill i sprawdź jego wymagania; zasady AV, w tym zakaz tworzenia
+dodatkowych worktree, nadal obowiązują.
 Sekcje `evidence` i `transcribed-messages` są dołączane do instrukcji AV
 w oryginale. Pozostałe pozostają dostępne do przeglądu, ale nie są automatycznie
 włączane — zawierają m.in. reguły modeli, hostów i worktree autora.
@@ -289,6 +282,12 @@ Drugie tworzy osobny HOME pod `/tmp/opencode`, buduje target tak jak panel,
 sprawdza ochronę istniejącego `.zshrc`, aktywuje dwukrotnie i testuje zachowanie
 infrastrukturalnego JSON-a oraz start Zsh. Nie uruchamia OpenCode ani nie
 potwierdza połączeń z usługami AV. Zachowuje logi i testowy HOME do inspekcji.
+Interaktywny Zsh jest uruchamiany w pseudoterminalu przez `script` (util-linux),
+żeby testować ZLE w warunkach terminalowych, także w CI.
+
+Workflow `.github/workflows/checks.yml` uruchamia przy pushu i pull requeście
+`nix flake check`, buduje pakiet `opencode-config` oraz wykonuje test aktywacji.
+Nie buduje aplikacji OpenCode ani nie wdraża konfiguracji na coordinatorze.
 
 Po podpięciu w panelu wymagany jest smoke test rzeczywistego coordinatora
 i nowego sandboxa: połączenia MCP/providerów, działający Incus, widoczny skill

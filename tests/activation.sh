@@ -2,7 +2,7 @@
 # Integration smoke test. Never activate this profile in the caller's real HOME.
 set -euo pipefail
 
-for tool in nix mktemp mkdir cp rm cmp grep id timeout; do
+for tool in nix mktemp mkdir cp rm cmp grep id timeout script; do
   command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 if [[ $(id -u) == 0 ]]; then
@@ -11,6 +11,7 @@ if [[ $(id -u) == 0 ]]; then
 fi
 
 project=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+mkdir -p /tmp/opencode
 test_root=$(mktemp -d /tmp/opencode/av-dotfiles-test.XXXXXX)
 echo "Test HOME and logs: $test_root"
 
@@ -47,6 +48,9 @@ echo "Test HOME and logs: $test_root"
   test -L "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
   test -f "$XDG_CONFIG_HOME/opencode/AGENTS.md"
   test -f "$HOME/.agents/skills/prototyping/SKILL.md"
+  for skill in agent-browser agentic-coding-retro full-send full-stop improve make-evergreen sol-loop theory-of-mind; do
+    test -f "$HOME/.agents/skills/$skill/SKILL.md"
+  done
   cmp "$project/config/p10k.zsh" "$HOME/.p10k.zsh"
 
   zsh="$generation/home-path/bin/zsh"
@@ -54,14 +58,20 @@ echo "Test HOME and logs: $test_root"
   output=$("$zsh" -c 'printf "%s" noninteractive-ok' 2>"$test_root/noninteractive.err")
   test "$output" = noninteractive-ok
   test ! -s "$test_root/noninteractive.err"
-  timeout 60 "$zsh" -ic '
-    (( $+functions[p10k] )) || exit 1
-    [[ $POWERLEVEL9K_MODE == nerdfont-complete ]] || exit 1
-    [[ $POWERLEVEL9K_LEFT_PROMPT_ELEMENTS == *vcs* ]] || exit 1
-    (( $+functions[__zoxide_z] )) || exit 1
-    print -r -- interactive-ok
-  ' > "$test_root/interactive.out" 2> "$test_root/interactive.err"
-  grep -q '^interactive-ok$' "$test_root/interactive.out"
+  cat > "$test_root/interactive.zsh" <<'ZSH'
+(( $+functions[p10k] )) || exit 1
+[[ $POWERLEVEL9K_MODE == nerdfont-complete ]] || exit 1
+[[ $POWERLEVEL9K_LEFT_PROMPT_ELEMENTS == *vcs* ]] || exit 1
+(( $+functions[__zoxide_z] )) || exit 1
+print -r -- interactive-ok
+ZSH
+  # Interactive plugins need a terminal for ZLE. Keep stderr separate so that
+  # startup errors still fail the test, and propagate the shell's exit status.
+  timeout 60 script --quiet --return --command \
+    "exec '$zsh' -i '$test_root/interactive.zsh' 2>'$test_root/interactive.err'" \
+    /dev/null > "$test_root/interactive.out"
+  # Oh My Zsh may emit terminal-title escapes before the marker.
+  grep -Eq $'interactive-ok\r?$' "$test_root/interactive.out"
   test ! -s "$test_root/interactive.err"
 )
 
