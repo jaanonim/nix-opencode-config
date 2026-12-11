@@ -2,6 +2,12 @@
 let
   upstream = ../vendor/wave-os/agents;
   vendorSkills = import ../lib/skills.nix { inherit pkgs; source = upstream + "/skills"; };
+  previewInstructions = (mkHome [
+    {
+      home = { username = "dev"; homeDirectory = "/home/dev"; };
+      av.opencode.upstreamInstructions = [ "ui-previews" ];
+    }
+  ]).config.xdg.configFile."opencode/AGENTS.md".text;
   testHomes = pkgs.lib.mapAttrs (username: homeDirectory: mkHome [
     { home = { inherit username homeDirectory; }; }
   ]) {
@@ -35,7 +41,7 @@ let
     assert home.config.systemd.user.enable == false;
     assert countFiles upstream == 143;
     assert home.config.av.opencode.skills == [
-      "agent-browser" "agentic-coding-retro" "babysit-pr" "elixir"
+      "agent-browser" "agentic-coding-retro" "babysit-pr" "cost-aware-delegation" "elixir"
       "experimental-discovery" "full-send" "full-stop" "good-css"
       "implementation-design" "improve" "leaving-pr-comments" "make-evergreen"
       "prototype" "prototyping" "security-audit" "sol-loop" "theory-of-mind"
@@ -45,6 +51,10 @@ let
     assert files ? ".agents/notices/wave-os/NOTICE-unslop.md";
     assert pkgs.lib.hasInfix "# Evidence and source links"
       home.config.xdg.configFile."opencode/AGENTS.md".text;
+    assert !(pkgs.lib.hasInfix "wave-os" home.config.xdg.configFile."opencode/AGENTS.md".text);
+    assert pkgs.lib.hasInfix (builtins.readFile ../config/instructions/ui-previews.md) previewInstructions;
+    assert !(pkgs.lib.hasInfix "wave-os" previewInstructions);
+    assert !(pkgs.lib.hasInfix "wave.exposed" previewInstructions);
     pkgs.runCommand "av-dotfiles-${name}" {
       nativeBuildInputs = [ pkgs.zsh ];
     } ''
@@ -66,6 +76,12 @@ let
     '';
 in
 pkgs.lib.mapAttrs checkHome testHomes // {
+  portable-instructions = pkgs.runCommand "opencode-portable-instructions-check" {
+    nativeBuildInputs = [ pkgs.bun ];
+  } ''
+    bun ${./portable-instructions.mjs} ${localConfig} ${vendorSkills}
+    touch "$out"
+  '';
   config-policy = pkgs.runCommand "opencode-config-policy-check" {
     nativeBuildInputs = [ pkgs.bun ];
   } ''
@@ -87,7 +103,7 @@ pkgs.lib.mapAttrs checkHome testHomes // {
         pkgs.lib.filterAttrs (name: kind:
           kind == "directory" && !(builtins.elem name [ "project-memory" "camofox-browser" "delegation" ])
         ) (builtins.readDir upstreamSkills)
-      );
+      ) ++ [ "cost-aware-delegation" ];
     in
     assert settings.default_agent == agents.default_agent;
     assert !(settings.agents ? cheap-worker);
@@ -116,6 +132,7 @@ pkgs.lib.mapAttrs checkHome testHomes // {
       cmp ${../config/skills}/${name}/SKILL.md ${localConfig}/skills/${name}/SKILL.md
       cmp ${../config/skills}/${name}/SKILL.md ${vendorSkills}/${name}/SKILL.md
     '') [
+      "agent-browser" "agentic-coding-retro" "cost-aware-delegation"
       "implementation-design" "make-evergreen" "theory-of-mind"
       "full-send" "full-stop" "babysit-pr"
     ])}

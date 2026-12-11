@@ -9,6 +9,13 @@ unclassified tools, preserves read-oriented tool access and explicit bans,
 and narrows shell exceptions that could execute code or mutate files.
 The sandbox profile instead uses a single allow-all rule.
 
+## Local delegation skill
+
+`config/skills/cost-aware-delegation/SKILL.md` is a local skill installed alongside
+the 19 upstream skills in both profiles. The working agreements reference it
+for cost-aware worker selection and parallel independent tasks, subject to
+active role restrictions and parent-owned integration and verification.
+
 ## Local profile: filtered current skills
 
 The local dev shell packages the `modules/home/agents/skills/` directory
@@ -31,18 +38,21 @@ Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
   See `vendor/wave-os/README.md` for the activation boundary.
 - `modules/home/agents/instructions/` — working-agreement topics, consolidated
   and adapted as `config/instructions/AGENTS.md`. Selected original sections
-  are also appended unchanged by the Home Manager module.
+  are also appended by the Home Manager module; `ui-previews` uses a local,
+  environment-neutral adaptation instead of upstream hosting assumptions.
 - `modules/home/opencode/config/commands/grill-me.md` — adapted as `config/commands/grill-me.md`.
 
 The initial shortened `prototyping` adaptation was replaced by the complete
 original skill. Skills are installed with all their supporting files.
 The shared `lib/skills.nix` packaging step applies the exclusions to both
-profiles and replaces six entrypoints with local adaptations from
+profiles and replaces eight entrypoints with local adaptations from
 `config/skills/`: `implementation-design` (scoped implementation),
 `make-evergreen` (behavior-preserving cleanup), and `theory-of-mind`
 (self-contained communication without mandatory model calls), plus `full-send`,
 `full-stop` and `babysit-pr` (optional PR watch plugin with bounded GitHub CLI
-CI waits, explicit review inspection and accurate pending-gate handoffs). Their supporting
+CI waits, explicit review inspection and accurate pending-gate handoffs),
+`agent-browser` (capability-based tool selection and dependency checks), and
+`agentic-coding-retro` (repository-neutral, explicitly agreed global scope). Their supporting
 files and upstream notices are retained. `grill-me` and the AV
 working agreements remain adaptations; the agreements take precedence over
 author-specific standing authorizations and provide a fallback when a skill's

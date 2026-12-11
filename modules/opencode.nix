@@ -2,7 +2,7 @@
 let
   cfg = config.av.opencode;
   upstream = ../vendor/wave-os/agents;
-  skillNames = builtins.attrNames (
+  skillNames = [ "cost-aware-delegation" ] ++ builtins.attrNames (
     lib.filterAttrs (name: kind:
       kind == "directory" && builtins.pathExists (upstream + "/skills/${name}/SKILL.md")
     ) (builtins.readDir (upstream + "/skills"))
@@ -80,6 +80,7 @@ in
         "agent-browser"
         "agentic-coding-retro"
         "babysit-pr"
+        "cost-aware-delegation"
         "elixir"
         "experimental-discovery"
         "full-send"
@@ -97,13 +98,14 @@ in
         "typescript"
         "unslop"
       ];
-      description = "Vendored wave-os skills to install, including their complete supporting files.";
+      description = "Upstream and local skills to install, including their complete supporting files.";
     };
     upstreamInstructions = lib.mkOption {
       type = lib.types.listOf (lib.types.enum instructionNames);
       default = [ "evidence" "transcribed-messages" ];
       description = ''
-        Original wave-os instruction sections appended to the AV working agreements.
+        Selected upstream instruction sections appended to the AV working agreements.
+        The ui-previews section uses the local environment-neutral adaptation.
         Other sections can contain personal model, host and worktree assumptions;
         review them before explicitly enabling them.
       '';
@@ -123,7 +125,10 @@ in
         builtins.toJSON (lib.recursiveUpdate settings cfg.settings) + "\n";
       "opencode/AGENTS.md".text = lib.concatStringsSep "\n\n" (
         [ (builtins.readFile ../config/instructions/AGENTS.md) ]
-        ++ map (name: builtins.readFile (upstream + "/instructions/${name}.md"))
+        ++ map (name: builtins.readFile (
+          if name == "ui-previews" then ../config/instructions/ui-previews.md
+          else upstream + "/instructions/${name}.md"
+        ))
           cfg.upstreamInstructions
       );
       "opencode/commands" = {

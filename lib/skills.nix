@@ -12,10 +12,12 @@ pkgs.runCommand "opencode-skills" { } ''
   ${builtins.concatStringsSep "\n" (map (name: ''
     cp -R ${source}/${name} "$out/${name}"
   '') names)}
+  cp -R ${overrides}/cost-aware-delegation "$out/cost-aware-delegation"
   ${builtins.concatStringsSep "\n" (map (name: ''
     chmod u+w "$out/${name}/SKILL.md"
     cp ${overrides}/${name}/SKILL.md "$out/${name}/SKILL.md"
   '') [
+    "agent-browser" "agentic-coding-retro"
     "implementation-design" "make-evergreen" "theory-of-mind"
     "full-send" "full-stop" "babysit-pr"
   ])}

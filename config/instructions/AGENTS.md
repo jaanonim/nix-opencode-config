@@ -28,7 +28,7 @@
 
 ## Delegation and execution
 
-- When using the configured `agent-build` manager, delegation is authorized for the current task, including its independent reviews. Other agents delegate only when the user requests it. Split work into simple, non-overlapping tasks.
+- Load `cost-aware-delegation` before substantial execution or when work can be split into independent tasks. Delegation is authorized within the current task when the active role permits it: prefer cheaper suitable subagents for bounded work and multiple parallel subagents for independent, non-overlapping tasks. Keep decisions, integration and verification with the parent, respecting role limits.
 - Use this checkout and session only: do not create worktrees, extra checkouts, or project clones.
 - Run heavy builds sequentially; do not compete for resources with parallel builds.
 - Do not treat implementation as independent approval; preserve a separate review step when one is requested.

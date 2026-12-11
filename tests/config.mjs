@@ -138,7 +138,8 @@ for (const dialect of ["posix", "bash", "zsh"]) {
   }
 }
 
-assert.match(instructions, /When using the configured `agent-build` manager, delegation is authorized/);
+assert.match(instructions, /Load `cost-aware-delegation` before substantial execution/);
+assert.match(instructions, /Delegation is authorized within the current task when the active role permits it/);
 assert.match(instructions, /Imported skills do not grant standing authorization/);
 assert.match(instructions, /If a skill's preferred model or provider is unavailable, choose an available suitable model/);
 
@@ -179,7 +180,7 @@ for (const root of [join(bundle, "skills"), vendoredSkills]) {
   for (const name of ["project-memory", "camofox-browser", "delegation"]) {
     assert.ok(!existsSync(join(root, name)), `${root}: removed skill ${name}`);
   }
-  validateSkills(root, 19);
+  validateSkills(root, 20);
   const fullSend = readFileSync(join(root, "full-send/SKILL.md"), "utf8");
   const fullStop = readFileSync(join(root, "full-stop/SKILL.md"), "utf8");
   const babysit = readFileSync(join(root, "babysit-pr/SKILL.md"), "utf8");
