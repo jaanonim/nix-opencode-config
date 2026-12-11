@@ -7,8 +7,9 @@ assert.ok(bundle && vendoredSkills,
   "usage: bun tests/portable-instructions.mjs <bundle> <prepared-vendor-skills>");
 
 const forbidden = /wave-os|wave\.exposed/i;
-assert.doesNotMatch(readFileSync(join(bundle, "AGENTS.md"), "utf8"), forbidden);
-assert.match(readFileSync(join(bundle, "AGENTS.md"), "utf8"),
+const instructions = readFileSync(join(bundle, "AGENTS.md"), "utf8");
+assert.doesNotMatch(instructions, forbidden);
+assert.match(instructions,
   /Load `cost-aware-delegation` before substantial execution/);
 
 function checkDocuments(directory) {

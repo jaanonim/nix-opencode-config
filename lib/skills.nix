@@ -1,9 +1,10 @@
 { pkgs, source }:
 let
   excluded = [ "project-memory" "camofox-browser" "delegation" ];
+  entries = builtins.readDir source;
   names = builtins.filter
-    (name: (builtins.readDir source).${name} == "directory" && !(builtins.elem name excluded))
-    (builtins.attrNames (builtins.readDir source));
+    (name: entries.${name} == "directory" && !(builtins.elem name excluded))
+    (builtins.attrNames entries);
   overrides = ../config/skills;
 in
 # Apply the same exclusions and local entrypoints to both upstream sources.

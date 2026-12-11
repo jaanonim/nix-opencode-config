@@ -42,8 +42,8 @@ Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
   environment-neutral adaptation instead of upstream hosting assumptions.
 - `modules/home/opencode/config/commands/grill-me.md` — adapted as `config/commands/grill-me.md`.
 
-The initial shortened `prototyping` adaptation was replaced by the complete
-original skill. Skills are installed with all their supporting files.
+Skills are installed with all their supporting files; `prototyping` uses the
+complete original skill.
 The shared `lib/skills.nix` packaging step applies the exclusions to both
 profiles and replaces eight entrypoints with local adaptations from
 `config/skills/`: `implementation-design` (scoped implementation),

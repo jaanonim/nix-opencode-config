@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "agent-build",
+  "default_agent": "build",
   "agents": {
     "agent-build": {
       "description": "Technical project manager: delegates execution, makes architectural and code-structure decisions, and accepts work only after independent review.",

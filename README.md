@@ -172,13 +172,8 @@ nix flake update wave-skills --flake ./nix-opencode-config
 ```
 
 Nie importujemy modułów Nix upstream ani nie instalujemy zależności runtime
-tych skills. Niektóre zawierają workflow autora, wymagania modeli, worktree lub
-narzędzi przeglądarkowych — włączenie skilla nie zmienia lokalnych zasad pracy
-ani nie oznacza dostępności tych narzędzi lub pełnomocnictw autora. Wspólne
-instrukcje wymagają sprawdzenia dostępnych modeli i zastąpienia niedostępnego
-modelu skilla odpowiednim dostępnym modelem; brak wymaganego narzędzia jest
-blokadą, nie powodem do udawania pełnego workflow. Profil panelu używa
-19 skills z vendora, opisanych poniżej.
+tych skills. Zasady ich używania opisuje sekcja [Granice importu](#granice-importu).
+Profil panelu używa 19 skills z vendora, opisanych poniżej.
 
 Oba profile używają `lib/skills.nix`: wspólnych wykluczeń oraz lokalnych
 entrypointów z `config/skills/` dla `implementation-design`, `make-evergreen`,
@@ -188,9 +183,7 @@ Referencje upstream pozostają dostępne. Pierwszy skill
 dotyczy implementacji, drugi ograniczonego refaktoru bez zmiany zachowania,
 a trzeci czytelności dla odbiorcy bez historii rozmowy, bez obowiązkowego
 delegowania lub konkretnego modelu.
-Trzy skills PR traktują plugin jako opcjonalny: bez niego czekają na CI przez
-`gh pr checks --watch` z limitem czasu, sprawdzają review i zgłaszają pozostałe
-blokady bez obiecywania ciągłego monitorowania.
+Workflow skills PR i ich działanie bez pluginu opisuje sekcja [PR watch](#pr-watch).
 Instrukcje dla agenta nie ujawniają pochodzenia importu ani nie zakładają
 środowiska upstream: browser sprawdza dostępne narzędzia i zależności, a retro
 nie rozszerza zakresu historii na podstawie nazwy repozytorium.
@@ -300,8 +293,12 @@ Samo zbudowanie pakietu nie wdraża pluginu na działający serwer.
 Listę można ograniczyć przez `av.opencode.skills`. Instalacja nie jest zgodą na
 wykonanie workflow: `full-send`, `full-stop` i `make-evergreen` wymagają jawnego
 zlecenia, a `agentic-coding-retro` dotyczy prywatnej historii sesji. Przed użyciem
-przeczytaj pełny skill i sprawdź jego wymagania; zasady AV, w tym zakaz tworzenia
-dodatkowych worktree, nadal obowiązują.
+przeczytaj pełny skill i sprawdź jego wymagania. Włączenie skilla nie zmienia
+lokalnych zasad pracy, w tym zakazu tworzenia dodatkowych worktree, ani nie nadaje
+pełnomocnictw autora. Nie oznacza też dostępności wymaganych narzędzi.
+Wspólne instrukcje wymagają sprawdzenia dostępnych modeli i zastąpienia
+niedostępnego modelu skilla odpowiednim dostępnym modelem; brak wymaganego
+narzędzia jest blokadą, nie powodem do udawania pełnego workflow.
 Sekcje `evidence` i `transcribed-messages` są dołączane do instrukcji AV
 w oryginale. Pozostałe pozostają dostępne do przeglądu, ale nie są automatycznie
 włączane — zawierają m.in. reguły modeli, hostów i worktree autora.
