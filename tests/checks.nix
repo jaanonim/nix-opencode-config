@@ -50,6 +50,10 @@ let
     } ''
       # Building both profiles also checks all Home Manager assertions.
       test -x ${home.activationPackage}/activate
+      test -x ${home.config.home.path}/bin/gh
+      cmp ${home.config.xdg.configFile."opencode/plugins/pr-watch.ts".source} ${
+        ../vendor/wave-os/opencode/plugins/pr-watch.ts
+      }
       zsh -n ${home.config.av.shell.promptFile}
       test -f ${files.".agents/skills/typescript".source}/references/stack.md
       test -f ${files.".agents/skills/good-css".source}/references/layout.md
@@ -98,6 +102,10 @@ pkgs.lib.mapAttrs checkHome testHomes // {
     test -s ${localConfig}/cli.json
     test -s ${localConfig}/AGENTS.md
     test -f ${localConfig}/commands/grill-me.md
+    cmp ${localConfig}/plugins/pr-watch.ts ${../vendor/wave-os/opencode/plugins/pr-watch.ts}
+    cmp ${localConfig}/plugins/pr-watch.ts ${
+      upstreamSkills + "/../../opencode/plugins/pr-watch.ts"
+    }
     test ! -e ${localConfig}/.zshrc
     test ! -e ${localConfig}/opencode.json
     for skill in project-memory camofox-browser delegation; do
@@ -118,6 +126,7 @@ pkgs.lib.mapAttrs checkHome testHomes // {
     test -f "$OPENCODE_CONFIG_DIR/opencode.jsonc"
     test -f "$OPENCODE_CONFIG_DIR/cli.json"
     test -f "$OPENCODE_CONFIG_DIR/commands/grill-me.md"
+    cmp "$OPENCODE_CONFIG_DIR/plugins/pr-watch.ts" ${localConfig}/plugins/pr-watch.ts
     for skill in ${builtins.concatStringsSep " " skillNames}; do
       test -f "$OPENCODE_CONFIG_DIR/skills/$skill/SKILL.md"
     done

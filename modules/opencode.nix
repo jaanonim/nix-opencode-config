@@ -111,6 +111,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # The PR watch plugin invokes gh as the server's user.
+    home.packages = [ pkgs.gh ];
     # AV owns opencode.json. The personal overlay must use the .jsonc filename.
     # Deliberately do not use programs.opencode: it would also manage opencode.json.
     xdg.configFile = {
@@ -128,6 +130,8 @@ in
         source = ../config/commands;
         recursive = true;
       };
+      "opencode/plugins/pr-watch.ts".source =
+        ../vendor/wave-os/opencode/plugins/pr-watch.ts;
     };
     home.file = builtins.listToAttrs (
       map (name: {

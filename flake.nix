@@ -50,6 +50,7 @@
 
       devShells.${system}.local = pkgs.mkShell {
         packages = [
+          pkgs.gh
           opencode-fork.packages.${system}.opencode
           opencode-fork.packages.${system}.opencode-desktop
         ];

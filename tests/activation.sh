@@ -47,6 +47,9 @@ echo "Test HOME and logs: $test_root"
   test ! -L "$XDG_CONFIG_HOME/opencode/opencode.json"
   test -L "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
   test -f "$XDG_CONFIG_HOME/opencode/AGENTS.md"
+  cmp "$project/vendor/wave-os/opencode/plugins/pr-watch.ts" \
+    "$XDG_CONFIG_HOME/opencode/plugins/pr-watch.ts"
+  "$generation/home-path/bin/gh" --version
   test -f "$HOME/.agents/skills/prototyping/SKILL.md"
   for skill in agent-browser agentic-coding-retro full-send full-stop improve make-evergreen sol-loop theory-of-mind; do
     test -f "$HOME/.agents/skills/$skill/SKILL.md"

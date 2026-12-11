@@ -1,7 +1,8 @@
 # Dotfiles AV: OpenCode + Zsh
 
 Osobisty flake Home Manager dla `mateusz.config.alergeek.me`: instrukcje OpenCode,
-skills z wave-os, komenda `/grill-me` i Zsh z Twoim promptem Powerlevel10k.
+skills i plugin PR watch z wave-os, komenda `/grill-me` i Zsh z Twoim promptem
+Powerlevel10k.
 Obsługiwany profil AV: **x86_64-linux**, Ubuntu z multi-user Nix.
 
 ## Podpięcie do panelu
@@ -43,13 +44,15 @@ Nie aktywuj profilu AV na swoim laptopie — do lokalnego użycia importuj modu�
 | --- | --- |
 | `~/.config/opencode/opencode.json`, providery, MCP, Incus, sekrety, instalacja OpenCode | infrastruktura AV / panel |
 | `~/.config/opencode/opencode.jsonc`, `cli.json`, `AGENTS.md`, `commands/` | ten flake |
+| `~/.config/opencode/plugins/pr-watch.ts` | ten flake |
 | wybrane `~/.agents/skills/<nazwa>/`, `~/.agents/notices/wave-os/` | ten flake |
 | `~/.zshrc`, `~/.zshenv`, `~/.zprofile`, `~/.p10k.zsh` | moduł shella |
 
 Osobisty plik `.jsonc` uzupełnia infrastrukturalny `.json`. Domyślny model
 pozostaje ustawiony przez AV. Agent `av` jest dostępny jako główny i subagent;
 wbudowane agenty pozostają dostępne. Nie zmieniamy konfiguracji MCP, providerów,
-pluginów ani `experimental.workspace_placement`.
+infrastrukturalnej listy pluginów ani `experimental.workspace_placement`.
+Osobno instalujemy plugin `pr-watch` opisany poniżej.
 
 Nie ma automatycznego nadpisywania cudzych plików (`force = true`).
 Jeśli aktywacja zgłosi kolizję, zachowaj kopię i świadomie rozstrzygnij, który
@@ -102,8 +105,8 @@ zamiast zwykłego `~/.config/opencode`. Skrypt automatycznie podłącza wszystki
 elementy pakietu, ale pozostawia `service.json` i inne pliki runtime zapisywalne
 i zachowuje je przy przeładowaniu. Osobny projektowy `opencode.json` nie jest
 potrzebny. Pakiet zawiera pliki wyliczone z modułu: ustawienia, złożone
-instrukcje, komendy, wybrane skills i notices. Nie ma osobnej ręcznej listy ani
-kopii. Zmiany obserwowanych plików przebudowują środowisko przy następnym
+instrukcje, komendy, plugin PR watch, wybrane skills i notices. Nie ma osobnej
+ręcznej listy ani kopii. Zmiany obserwowanych plików przebudowują środowisko przy następnym
 promptcie; nie jest wykonywana aktywacja Home Manager ani zmiana shella.
 
 Lokalny profil dodatkowo ładuje `config/agents.json`: agentów `agent-build`,
@@ -245,8 +248,29 @@ sol-loop, theory-of-mind, typescript, unslop
 
 Wymagania runtime nie są instalowane automatycznie: np. renderowanie filmów
 `unslop` wymaga Playwright i ffmpeg, a walidatory `security-audit` Node.js.
-Audyt wykonywalnego kodu wymaga też odpowiedniej izolacji. `babysit-pr` bez
-`pr_watch` obsługuje bieżący stan, bez ciągłego monitorowania.
+Audyt wykonywalnego kodu wymaga też odpowiedniej izolacji.
+
+### PR watch
+
+Oba profile instalują niezmieniony plugin wave-os
+`vendor/wave-os/opencode/plugins/pr-watch.ts`, z rewizji podanej w
+[SOURCES.md](SOURCES.md). Udostępnia `pr_watch`, `pr_unwatch` i `pr_watches`;
+nie zmienia infrastrukturalnej listy `plugins` ani konfiguracji MCP.
+Wymaga OpenCode V2 z kompatybilnym API pluginów oraz zalogowanego `gh`
+dostępnego w `PATH` procesu serwera. Moduł Home Manager i lokalny dev shell
+dostarczają GitHub CLI; flake nie konfiguruje konta ani poświadczeń.
+
+Plugin co minutę sprawdza GitHuba i budzi sesję przy zakończeniu lub błędzie CI,
+nowym review lub komentarzu innego konta, konflikcie oraz zamknięciu PR-a.
+Monitorowanie kończy się po zamknięciu PR-a, 20 pobudkach lub tygodniu.
+Komentarze i review własnego konta nie budzą sesji.
+Plugin działa tylko, gdy serwer ma załadowany przynajmniej jeden katalog
+(Location). Po wyładowaniu wszystkich nieaktywnych katalogów monitorowanie
+pauzuje do ponownego załadowania jednego z nich; nie dodajemy usługi keepalive.
+`full-send` i `full-stop` nadal wymagają sprawdzenia dostępności narzędzi
+w konkretnej sesji. Samo zbudowanie pakietu nie wdraża pluginu na działający serwer.
+
+### Granice importu
 
 Listę można ograniczyć przez `av.opencode.skills`. Instalacja nie jest zgodą na
 wykonanie workflow: `full-send`, `full-stop` i `make-evergreen` wymagają jawnego
@@ -259,8 +283,8 @@ włączane — zawierają m.in. reguły modeli, hostów i worktree autora.
 
 Modułów Nix ze snapshotu **nie importujemy**: odwołują się do reszty wave-os,
 konfigurują hostowe MCP i narzędzia. Adapterem jest `modules/opencode.nix`.
-Nie instalujemy Worktrunk, narzędzi audio/browser ani pluginów samoczynnie
-wznawiających lub kompaktujących sesje.
+Nie instalujemy Worktrunk ani narzędzi audio/browser. Poza opisanym PR watch
+nie instalujemy pluginów samoczynnie wznawiających lub kompaktujących sesje.
 
 ## Weryfikacja bez wdrożenia
 
@@ -271,7 +295,9 @@ bash tests/activation.sh
 
 Pierwsze polecenie buduje profile testowe `dev` i `coordinator` oraz sprawdza,
 że nie zarządzają infrastrukturalnym JSON-em i nie ustawiają modelu głównego, MCP,
-providerów, pluginów ani eksperymentalnych ustawień. Sprawdza też model i tryb
+providerów, listy pluginów ani eksperymentalnych ustawień. Sprawdza instalację
+PR watch, zgodność kopii z przypiętym upstreamem oraz dostępność `gh` w AV.
+Sprawdza też model i tryb
 `cheap-worker` w AV oraz brak tego agenta w profilu lokalnym. Dodatkowo sprawdza
 rozdzielenie polityk local/sandbox dla agentów przy użyciu ewaluatora z przypiętego forka,
 frontmatter obu zestawów po 19 skills, brak trzech usuniętych skills,
@@ -280,7 +306,7 @@ modelami ani MCP; testy nie zmieniają rzeczywistego HOME.
 
 Drugie tworzy osobny HOME pod `/tmp/opencode`, buduje target tak jak panel,
 sprawdza ochronę istniejącego `.zshrc`, aktywuje dwukrotnie i testuje zachowanie
-infrastrukturalnego JSON-a oraz start Zsh. Nie uruchamia OpenCode ani nie
+infrastrukturalnego JSON-a, instalację pluginu, `gh` oraz start Zsh. Nie uruchamia OpenCode ani nie
 potwierdza połączeń z usługami AV. Zachowuje logi i testowy HOME do inspekcji.
 Interaktywny Zsh jest uruchamiany w pseudoterminalu przez `script` (util-linux),
 żeby testować ZLE w warunkach terminalowych, także w CI.

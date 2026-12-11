@@ -1,5 +1,10 @@
 # wave-os agents snapshot
 
+This directory also contains `opencode/plugins/pr-watch.ts`, copied unchanged
+from revision `4c7cf071155c9f3ac0d95b7c5ce5d4d60be7c57b` (not the agents
+snapshot revision below). See [SOURCES.md](../../SOURCES.md#pr-watch-plugin-both-profiles).
+It is the only upstream runtime plugin installed by this flake.
+
 Source: <https://github.com/kosciak9/wave-os/tree/40c537d68abf0506c0511bf848c858acc2fdd11c/modules/home/agents>
 
 Revision: `40c537d68abf0506c0511bf848c858acc2fdd11c`
