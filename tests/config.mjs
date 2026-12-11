@@ -180,5 +180,17 @@ for (const root of [join(bundle, "skills"), vendoredSkills]) {
     assert.ok(!existsSync(join(root, name)), `${root}: removed skill ${name}`);
   }
   validateSkills(root, 19);
+  const fullSend = readFileSync(join(root, "full-send/SKILL.md"), "utf8");
+  const fullStop = readFileSync(join(root, "full-stop/SKILL.md"), "utf8");
+  const babysit = readFileSync(join(root, "babysit-pr/SKILL.md"), "utf8");
+  assert.ok(fullSend.includes("The PR watch plugin is optional."));
+  assert.ok(!fullSend.includes("## Requires a PR watch"));
+  assert.ok(fullStop.includes("A missing or broken `pr_watch` is not"));
+  assert.ok(!fullStop.includes("including the PR watch\nrequirement"));
+  assert.ok(fullStop.includes("Never merge, enable auto-merge, enter a merge queue"));
+  assert.ok(fullSend.includes("No human review requests changes, and no required review is missing."));
+  assert.ok(babysit.includes("gh pr checks <url> --watch --interval 30"));
+  assert.ok(babysit.includes("default 30 minutes"));
+  assert.ok(babysit.includes("The CI watch does not watch reviews"));
 }
 console.log("PASS: local/sandbox permissions, shell guards, workflow agreements and both skill bundles");

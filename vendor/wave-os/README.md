@@ -21,8 +21,9 @@ worktrees and MCP integrations that this standalone AV flake does not own.
 
 The adapter is `modules/opencode.nix`. It installs selected skill directories
 through `lib/skills.nix`, which excludes the three removed skills from either
-source and replaces the entrypoints for `implementation-design`, `make-evergreen`
-and `theory-of-mind` with the maintained versions in `config/skills/`.
+source and replaces the entrypoints for `implementation-design`, `make-evergreen`,
+`theory-of-mind`, `full-send`, `full-stop` and `babysit-pr` with the maintained
+versions in `config/skills/`. The PR skills do not require the PR watch plugin.
 Supporting references are retained. The module also copies
 notices to `~/.agents/notices/wave-os/` and appends selected original instruction
 sections to the AV agreements.

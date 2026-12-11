@@ -180,11 +180,15 @@ blokadą, nie powodem do udawania pełnego workflow. Profil panelu używa
 19 skills z vendora, opisanych poniżej.
 
 Oba profile używają `lib/skills.nix`: wspólnych wykluczeń oraz lokalnych
-entrypointów z `config/skills/` dla `implementation-design`, `make-evergreen`
-i `theory-of-mind`. Referencje upstream pozostają dostępne. Pierwszy skill
+entrypointów z `config/skills/` dla `implementation-design`, `make-evergreen`,
+`theory-of-mind`, `full-send`, `full-stop` i `babysit-pr`.
+Referencje upstream pozostają dostępne. Pierwszy skill
 dotyczy implementacji, drugi ograniczonego refaktoru bez zmiany zachowania,
 a trzeci czytelności dla odbiorcy bez historii rozmowy, bez obowiązkowego
 delegowania lub konkretnego modelu.
+Trzy skills PR traktują plugin jako opcjonalny: bez niego czekają na CI przez
+`gh pr checks --watch` z limitem czasu, sprawdzają review i zgłaszają pozostałe
+blokady bez obiecywania ciągłego monitorowania.
 
 Sam pakiet konfiguracji można sprawdzić bez budowania aplikacji:
 
@@ -235,7 +239,7 @@ konfiguracji infrastrukturalnej ani deklaracji MCP.
 przypiętego do rewizji opisanej w [SOURCES.md](SOURCES.md):
 19 skills z referencjami, skryptami i obrazami, instrukcje, moduły Nix i NOTICE.
 Usunięto katalogi `project-memory`, `camofox-browser` i `delegation`;
-trzy lokalne entrypointy są nakładane podczas pakowania, jak opisano wyżej.
+sześć lokalnych entrypointów jest nakładanych podczas pakowania, jak opisano wyżej.
 
 W profilu AV/panelu domyślnie instalowanych jest **19 skills**:
 
@@ -267,8 +271,13 @@ Komentarze i review własnego konta nie budzą sesji.
 Plugin działa tylko, gdy serwer ma załadowany przynajmniej jeden katalog
 (Location). Po wyładowaniu wszystkich nieaktywnych katalogów monitorowanie
 pauzuje do ponownego załadowania jednego z nich; nie dodajemy usługi keepalive.
-`full-send` i `full-stop` nadal wymagają sprawdzenia dostępności narzędzi
-w konkretnej sesji. Samo zbudowanie pakietu nie wdraża pluginu na działający serwer.
+`full-send`, `full-stop` i `babysit-pr` nie wymagają tego pluginu. Jeśli narzędzia
+nie są dostępne lub uruchomienie watchera zawiedzie, używają GitHub CLI:
+czekanie na CI ma domyślny limit 30 minut, po czym agent sprawdza aktualny PR,
+komentarze, wątki inline i review. Watch CI nie monitoruje review ani konfliktów;
+pozostała wymagana akceptacja lub inna zewnętrzna blokada jest raportowana
+w przekazaniu, bez omijania warunków merge. `full-stop` nigdy nie merguje.
+Samo zbudowanie pakietu nie wdraża pluginu na działający serwer.
 
 ### Granice importu
 

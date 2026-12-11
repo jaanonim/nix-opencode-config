@@ -54,6 +54,9 @@ echo "Test HOME and logs: $test_root"
   for skill in agent-browser agentic-coding-retro full-send full-stop improve make-evergreen sol-loop theory-of-mind; do
     test -f "$HOME/.agents/skills/$skill/SKILL.md"
   done
+  for skill in full-send full-stop babysit-pr; do
+    cmp "$project/config/skills/$skill/SKILL.md" "$HOME/.agents/skills/$skill/SKILL.md"
+  done
   cmp "$project/config/p10k.zsh" "$HOME/.p10k.zsh"
 
   zsh="$generation/home-path/bin/zsh"

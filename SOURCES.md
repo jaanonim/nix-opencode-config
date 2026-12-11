@@ -37,10 +37,12 @@ Adapted from [wave-os](https://github.com/kosciak9/wave-os), pinned at commit
 The initial shortened `prototyping` adaptation was replaced by the complete
 original skill. Skills are installed with all their supporting files.
 The shared `lib/skills.nix` packaging step applies the exclusions to both
-profiles and replaces three entrypoints with local adaptations from
+profiles and replaces six entrypoints with local adaptations from
 `config/skills/`: `implementation-design` (scoped implementation),
 `make-evergreen` (behavior-preserving cleanup), and `theory-of-mind`
-(self-contained communication without mandatory model calls). Their supporting
+(self-contained communication without mandatory model calls), plus `full-send`,
+`full-stop` and `babysit-pr` (optional PR watch plugin with bounded GitHub CLI
+CI waits, explicit review inspection and accurate pending-gate handoffs). Their supporting
 files and upstream notices are retained. `grill-me` and the AV
 working agreements remain adaptations; the agreements take precedence over
 author-specific standing authorizations and provide a fallback when a skill's

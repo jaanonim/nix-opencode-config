@@ -15,5 +15,8 @@ pkgs.runCommand "opencode-skills" { } ''
   ${builtins.concatStringsSep "\n" (map (name: ''
     chmod u+w "$out/${name}/SKILL.md"
     cp ${overrides}/${name}/SKILL.md "$out/${name}/SKILL.md"
-  '') [ "implementation-design" "make-evergreen" "theory-of-mind" ])}
+  '') [
+    "implementation-design" "make-evergreen" "theory-of-mind"
+    "full-send" "full-stop" "babysit-pr"
+  ])}
 ''

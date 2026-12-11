@@ -115,7 +115,10 @@ pkgs.lib.mapAttrs checkHome testHomes // {
     ${builtins.concatStringsSep "\n" (map (name: ''
       cmp ${../config/skills}/${name}/SKILL.md ${localConfig}/skills/${name}/SKILL.md
       cmp ${../config/skills}/${name}/SKILL.md ${vendorSkills}/${name}/SKILL.md
-    '') [ "implementation-design" "make-evergreen" "theory-of-mind" ])}
+    '') [
+      "implementation-design" "make-evergreen" "theory-of-mind"
+      "full-send" "full-stop" "babysit-pr"
+    ])}
     for skill in ${builtins.concatStringsSep " " skillNames}; do
       test -f "${localConfig}/skills/$skill/SKILL.md"
     done
